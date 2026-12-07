@@ -2,7 +2,7 @@ import express from "express"; // creating express application
 import dotenv from "dotenv";
 import cors from "cors"; //for api allowing to frontend
 import cookieParser from "cookie-parser"; //for request cookie reading
-
+import authRoutes from "./routes/authRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -15,10 +15,9 @@ app.use(
     credentials: true,
   }),
 );
-
 app.use(express.json());
 app.use(cookieParser());
-
+app.use("/api/auth", authRoutes);
 //testing route
 app.get("/", (req, res) => {
   res.send("hello from backend");

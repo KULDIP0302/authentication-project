@@ -1,20 +1,22 @@
+// Import the registration service
 import { registerUser } from "../services/authService.js";
 
-//handle user registration request
+// Handle user registration request
 export const register = async (req, res, next) => {
   try {
-    //extract user details from the reuest  body
+    // Extract user details from the request body
     const { name, email, password } = req.body;
 
-    //call the registeration service
+    // Call the registration service
     const user = await registerUser(name, email, password);
 
-    //send a successful response to the client
+    // Send a successful response to the client
     res.status(201).json({
-      messsage: "registration successful",
+      message: "Registration successful",
       user,
     });
   } catch (error) {
+    // Pass the error to the error-handling middleware
     next(error);
   }
 };

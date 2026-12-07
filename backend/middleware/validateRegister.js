@@ -34,10 +34,12 @@ export const validateRegister = (req, res, next) => {
   }
 
   //check bcrypt maximum password size
-  if (buffer.byteLength(password) > 72) {
-    return res.status(400).json({ message: "password is too long" });
+  // Check the maximum password size supported by bcrypt
+  if (Buffer.byteLength(password) > 72) {
+    return res.status(400).json({
+      message: "Password is too long",
+    });
   }
-
   //remove unnecessary space from the name
   req.body.name = name.trim();
 

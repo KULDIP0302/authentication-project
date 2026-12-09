@@ -1,5 +1,5 @@
 // Import the registration service
-import { registerUser } from "../services/authService.js";
+import { registerUser, loginUser } from "../services/authService.js";
 
 // Handle user registration request
 export const register = async (req, res, next) => {
@@ -14,6 +14,27 @@ export const register = async (req, res, next) => {
     res.status(201).json({
       message: "Registration successful",
       user,
+    });
+  } catch (error) {
+    // Pass the error to the error-handling middleware
+    next(error);
+  }
+};
+
+// Handle the user login request
+export const login = async (req, res, next) => {
+  try {
+    // Extract email and password from the request body
+    const { email, password } = req.body;
+
+    // Call the login service
+    const result = await loginUser(email, password);
+
+    // Send a successful response with token and user details
+    res.status(200).json({
+      message: "Login successful",
+      token: result.token,
+      user: result.user,
     });
   } catch (error) {
     // Pass the error to the error-handling middleware

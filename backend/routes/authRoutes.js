@@ -1,14 +1,23 @@
+// Import the Express library
 import express from "express";
 
-//import register controller
-import { register } from "../controllers/authController.js";
+// Import registration and login controllers
+import { register, login } from "../controllers/authController.js";
 
-//import the register validation middleware
+// Import registration validation middleware
 import { validateRegister } from "../middleware/validateRegister.js";
 
-//create an express router
+// Import login validation middleware
+import { validateLogin } from "../middleware/validateLogin.js";
+
+// Create an Express router
 const router = express.Router();
 
+// Define the registration endpoint
 router.post("/register", validateRegister, register);
 
+// Define the login endpoint
+router.post("/login", validateLogin, login);
+
+// Export the authentication router
 export default router;

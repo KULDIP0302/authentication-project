@@ -58,3 +58,21 @@ export const getDashboard = (req, res) => {
     role: req.user.role,
   });
 };
+
+// Handle the admin dashboard request
+export const adminDashboard = (req, res) => {
+  // Send a successful response to the admin
+  res.status(200).json({
+    message: "Welcome to Admin Dashboard",
+    user: req.user,
+  });
+};
+
+// Handle the artist dashboard request
+export const artistDashboard = (req, res) => {
+  // Send a successful response to the artist
+  res.status(200).json({
+    message: "Welcome to Artist Dashboard",
+    user: req.user,
+  });
+};

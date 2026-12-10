@@ -1,23 +1,35 @@
 // Import the Express library
 import express from "express";
 
-// Import registration and login controllers
-import { register, login } from "../controllers/authController.js";
+// Import authentication controllers
+import {
+  register,
+  login,
+  getProfile,
+  getDashboard,
+} from "../controllers/authController.js";
 
-// Import registration validation middleware
+// Import validation middleware
 import { validateRegister } from "../middleware/validateRegister.js";
-
-// Import login validation middleware
 import { validateLogin } from "../middleware/validateLogin.js";
+
+// Import JWT authentication middleware
+import { authMiddleware } from "../middleware/authMiddleware.js";
 
 // Create an Express router
 const router = express.Router();
 
-// Define the registration endpoint
+// Public registration route
 router.post("/register", validateRegister, register);
 
-// Define the login endpoint
+// Public login route
 router.post("/login", validateLogin, login);
+
+// Protected profile route
+router.get("/profile", authMiddleware, getProfile);
+
+// Protected dashboard route
+router.get("/dashboard", authMiddleware, getDashboard);
 
 // Export the authentication router
 export default router;

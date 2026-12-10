@@ -41,3 +41,20 @@ export const login = async (req, res, next) => {
     next(error);
   }
 };
+// Handle the authenticated user's profile request
+export const getProfile = (req, res) => {
+  // Send the authenticated user's information
+  res.status(200).json({
+    message: "Profile fetched successfully",
+    user: req.user,
+  });
+};
+
+// Handle the protected dashboard request
+export const getDashboard = (req, res) => {
+  // Send a personalized welcome message
+  res.status(200).json({
+    message: `Welcome to Dashboard, ${req.user.name}`,
+    role: req.user.role,
+  });
+};

@@ -9,6 +9,7 @@ import {
   getDashboard,
   adminDashboard,
   artistDashboard,
+  refresh,
 } from "../controllers/authController.js";
 
 // Import validation middleware
@@ -24,22 +25,21 @@ import { authorize } from "../middleware/roleMiddleware.js";
 // Create an Express router
 const router = express.Router();
 
-// Public registration route
+// Public authentication routes
 router.post("/register", validateRegister, register);
-
-// Public login route
 router.post("/login", validateLogin, login);
 
-// Protected profile route
-router.get("/profile", authMiddleware, getProfile);
+// Refresh the access token
+router.post("/refresh", refresh);
 
-// Protected dashboard route
+// Protected user routes
+router.get("/profile", authMiddleware, getProfile);
 router.get("/dashboard", authMiddleware, getDashboard);
 
-// Allow only admin users
+// Protected admin route
 router.get("/admin", authMiddleware, authorize("admin"), adminDashboard);
 
-// Allow only artist users
+// Protected artist route
 router.get("/artist", authMiddleware, authorize("artist"), artistDashboard);
 
 // Export the authentication router

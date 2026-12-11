@@ -94,9 +94,10 @@ export const rotateRefreshToken = (refreshToken) => {
   // Delete the old refresh token
   deleteRefreshToken(tokenHash);
 
-  // Return the new tokens
+  // Return new tokens and the original session expiry
   return {
     accessToken,
     refreshToken: newRefreshToken,
+    expiresAt: storedToken.expiresAt,
   };
 };

@@ -1,6 +1,10 @@
 // Import the registration service
 import { registerUser, loginUser } from "../services/authService.js";
-
+// Import refresh token service functions
+import {
+  issueRefreshToken,
+  rotateRefreshToken,
+} from "../services/refreshTokenService.js";
 // Handle user registration request
 export const register = async (req, res, next) => {
   try {
@@ -22,22 +26,35 @@ export const register = async (req, res, next) => {
 };
 
 // Handle the user login request
+// Handle user login
 export const login = async (req, res, next) => {
   try {
-    // Extract email and password from the request body
+    // Extract login credentials
     const { email, password } = req.body;
 
-    // Call the login service
+    // Authenticate the user
     const result = await loginUser(email, password);
 
-    // Send a successful response with token and user details
+    // Set the refresh token expiration time
+    const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+
+    // Generate and store the refresh token
+    const refreshToken = issueRefreshToken(result.user.id, expiresAt);
+
+    // Store the refresh token in an HttpOnly cookie
+    setRefreshTokenCookie(res, refreshToken, expiresAt);
+
+    // Prevent caching of authentication responses
+    res.set("Cache-Control", "no-store");
+
+    // Send the access token and user information
     res.status(200).json({
       message: "Login successful",
       token: result.token,
       user: result.user,
     });
   } catch (error) {
-    // Pass the error to the error-handling middleware
+    // Forward errors to the error middleware
     next(error);
   }
 };
@@ -75,4 +92,46 @@ export const artistDashboard = (req, res) => {
     message: "Welcome to Artist Dashboard",
     user: req.user,
   });
+};
+// Set the refresh token in an HttpOnly cookie
+const setRefreshTokenCookie = (res, token, expiresAt) => {
+  res.cookie("refreshToken", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    expires: new Date(expiresAt),
+    path: "/api/auth",
+  });
+};
+// Handle the refresh token request
+export const refresh = (req, res, next) => {
+  try {
+    // Read the refresh token from cookies
+    const refreshToken = req.cookies.refreshToken;
+
+    // Validate the refresh token
+    if (!refreshToken) {
+      return res.status(401).json({
+        message: "Refresh token is required",
+      });
+    }
+
+    // Rotate the refresh token and generate a new access token
+    const result = rotateRefreshToken(refreshToken);
+
+    // Replace the old refresh token cookie
+    setRefreshTokenCookie(res, result.refreshToken, result.expiresAt);
+
+    // Prevent caching of authentication responses
+    res.set("Cache-Control", "no-store");
+
+    // Send the new access token
+    res.status(200).json({
+      message: "Token refreshed successfully",
+      token: result.accessToken,
+    });
+  } catch (error) {
+    // Forward errors to the error middleware
+    next(error);
+  }
 };

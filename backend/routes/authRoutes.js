@@ -10,6 +10,7 @@ import {
   adminDashboard,
   artistDashboard,
   refresh,
+  logout,
 } from "../controllers/authController.js";
 
 // Import validation middleware
@@ -31,6 +32,8 @@ router.post("/login", validateLogin, login);
 
 // Refresh the access token
 router.post("/refresh", refresh);
+// Logout the current user
+router.post("/logout", logout);
 
 // Protected user routes
 router.get("/profile", authMiddleware, getProfile);

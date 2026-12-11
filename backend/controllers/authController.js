@@ -4,6 +4,7 @@ import { registerUser, loginUser } from "../services/authService.js";
 import {
   issueRefreshToken,
   rotateRefreshToken,
+  revokeRefreshToken,
 } from "../services/refreshTokenService.js";
 // Handle user registration request
 export const register = async (req, res, next) => {
@@ -129,6 +130,37 @@ export const refresh = (req, res, next) => {
     res.status(200).json({
       message: "Token refreshed successfully",
       token: result.accessToken,
+    });
+  } catch (error) {
+    // Forward errors to the error middleware
+    next(error);
+  }
+};
+// Handle user logout
+export const logout = (req, res, next) => {
+  try {
+    // Read the refresh token from cookies
+    const refreshToken = req.cookies.refreshToken;
+
+    // Revoke the refresh token if it exists
+    if (refreshToken) {
+      revokeRefreshToken(refreshToken);
+    }
+
+    // Clear the refresh token cookie
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/api/auth",
+    });
+
+    // Prevent caching of authentication responses
+    res.set("Cache-Control", "no-store");
+
+    // Send a successful logout response
+    res.status(200).json({
+      message: "Logout successful",
     });
   } catch (error) {
     // Forward errors to the error middleware

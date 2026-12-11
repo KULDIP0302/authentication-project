@@ -101,3 +101,19 @@ export const rotateRefreshToken = (refreshToken) => {
     expiresAt: storedToken.expiresAt,
   };
 };
+// Revoke an existing refresh token
+export const revokeRefreshToken = (refreshToken) => {
+  // Check if the refresh token is valid
+  if (
+    typeof refreshToken !== "string" ||
+    !/^[a-f0-9]{64}$/.test(refreshToken)
+  ) {
+    return false;
+  }
+
+  // Convert the refresh token into a hash
+  const tokenHash = hashRefreshToken(refreshToken);
+
+  // Delete the stored refresh token
+  return deleteRefreshToken(tokenHash);
+};

@@ -1,12 +1,21 @@
+// Import the navigation component
+import Navbar from "./components/Navbar.jsx";
+
+// Import application routes
+import AppRoutes from "./routes/AppRoutes.jsx";
+
 // Create the main application component
 function App() {
   return (
     <div>
-      <h1>Authentication Project</h1>
-      <p>Frontend setup successfully</p>
+      <Navbar />
+
+      <hr />
+
+      <AppRoutes />
     </div>
   );
 }
 
-// Export the App component
+// Export the main component
 export default App;
